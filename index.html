@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Santa's North Pole Cottage — Secret Santa Adventure</title>
+  <meta name="description" content="Explore Santa's snowy courtyard and cozy workshop, play 8 festive mini-games, uncover 12 hidden secrets, and download your Golden Secret Santa Gift Card!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Santa's North Pole Cottage — Secret Santa Adventure" />
+  <meta property="og:description" content="Play 8 cozy Christmas mini-games & uncover 12 hidden secrets to unlock your Small, Medium VIP, or Large Royal Secret Santa gift!" />
+  <meta property="og:url" content="https://youhannaaf-beep.github.io/santas-north-pole-cottage/" />
+  <meta property="og:image" content="https://youhannaaf-beep.github.io/santas-north-pole-cottage/assets/outside-cottage.jpg" />
+  <meta property="og:image:width" content="1600" />
+  <meta property="og:image:height" content="900" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Santa's North Pole Cottage — Secret Santa Adventure" />
+  <meta name="twitter:description" content="Explore Santa's Cottage, play 8 cozy mini-games, and download your Golden Gift Card!" />
+  <meta name="twitter:image" content="https://youhannaaf-beep.github.io/santas-north-pole-cottage/assets/outside-cottage.jpg" />
+  <link rel="canonical" href="https://youhannaaf-beep.github.io/santas-north-pole-cottage/" />
+  <link rel="alternate" type="application/json+oembed" href="https://youhannaaf-beep.github.io/santas-north-pole-cottage/oembed.json" title="Santa's North Pole Cottage" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230E172A' stroke='%23F5C76B' stroke-width='4'/%3E%3Cpolygon points='32,10 38,26 55,27 42,37 46,54 32,44 18,54 22,37 9,27 26,26' fill='%23F5C76B'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800;9..144,900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Storybook Paper Grain, Frost Vignette, Decorative Corner Filigree & FX Canvas -->
+  <div class="paper-grain" aria-hidden="true"></div>
+  <div class="vignette-overlay" id="vignette-overlay" aria-hidden="true"></div>
+  <div class="frame-corners" aria-hidden="true">
+    <span class="corner-orn tl"></span><span class="corner-orn tr"></span>
+    <span class="corner-orn bl"></span><span class="corner-orn br"></span>
+  </div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+  <div id="hover-tooltip" role="tooltip"></div>
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- ENCHANTING STORYBOOK WELCOME COVER OVERLAY -->
+  <div id="welcome-overlay" role="dialog" aria-modal="true" aria-label="Welcome to Santa's North Pole Cottage">
+    <div class="welcome-card">
+      <div class="welcome-inner">
+        <div class="welcome-crest">
+          <img src="./assets/gift.png" alt="" class="welcome-emblem-img" />
+        </div>
+        <div class="welcome-kicker">✦ SECRET SANTA STORYBOOK ADVENTURE ✦</div>
+        <h1 class="font-serif welcome-title">Santa's North Pole Cottage</h1>
+        <p class="welcome-desc">
+          Step into a living winter picture book. Explore the snowy courtyard and cozy fireside workshop, play <strong>8 festive mini-games</strong>, and uncover <strong>12 hidden secrets</strong> to grow your real-life Secret Santa gift!
+        </p>
+        <div class="welcome-tiers">
+          <div class="wt-chip"><span class="wt-dot" style="background:#3C9A73;"></span><span><strong>Small</strong> Cozy Elf</span></div>
+          <div class="wt-chip"><span class="wt-dot" style="background:#E6AD45;"></span><span><strong>Medium</strong> 900+ pts</span></div>
+          <div class="wt-chip"><span class="wt-dot" style="background:#D94A43;"></span><span><strong>Large</strong> 1,350+ pts</span></div>
+        </div>
+        <div class="welcome-actions">
+          <button type="button" class="btn-primary btn-gold-foil btn-hero" onclick="window.CottageWorld.enterCottage(true)">
+            ✦ Open the Cottage Gate (with Music)
+          </button>
+          <button type="button" class="welcome-quiet-link" onclick="window.CottageWorld.enterCottage(false)">
+            Enter quietly without background music
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Frosted-Gold Storybook Curtain Transition -->
+  <div id="view-transition" aria-hidden="true">
+    <div class="curtain-emblem">
+      <div class="curtain-star">✦</div>
+      <div class="curtain-text" id="curtain-text">Stepping Inside Santa's Workshop…</div>
+    </div>
+  </div>
+
+  <!-- Clickable Shooting Star (Starlight & Wishes Weather) -->
+  <button id="shooting-star-btn" type="button" onclick="window.CottageWorld.catchShootingStar()" aria-label="Catch Shooting Star for +35 bonus points">
+    <span class="star-tail"></span>
+    <span class="star-core">✦</span>
+  </button>
+
+  <!-- 5 Interactive Hanging Glass Christmas Baubles -->
+  <div id="bauble-rail" aria-label="Interactive Christmas ornaments">
+    <button class="bauble-wrap" style="left: 25.2%; --len: 30px; --delay: 0s;" onclick="window.CottageWorld.ringBauble(this, 0)" onmouseenter="window.CottageWorld.nudgeBauble(this, 0)" data-tip="Jingle Crimson Bauble">
+      <span class="bauble-cord"></span><span class="bauble-cap"></span><span class="bauble-orb orb-crimson"></span>
+    </button>
+    <button class="bauble-wrap" style="left: 30.8%; --len: 50px; --delay: 0.6s;" onclick="window.CottageWorld.ringBauble(this, 1)" onmouseenter="window.CottageWorld.nudgeBauble(this, 1)" data-tip="Jingle Champagne Gold Bauble">
+      <span class="bauble-cord"></span><span class="bauble-cap"></span><span class="bauble-orb orb-gold"></span>
+    </button>
+    <button class="bauble-wrap" style="left: 36.2%; --len: 32px; --delay: 1.1s;" onclick="window.CottageWorld.ringBauble(this, 2)" onmouseenter="window.CottageWorld.nudgeBauble(this, 2)" data-tip="Jingle Frost Crystal Bauble">
+      <span class="bauble-cord"></span><span class="bauble-cap"></span><span class="bauble-orb orb-frost"></span>
+    </button>
+    <button class="bauble-wrap" style="left: 65.5%; --len: 46px; --delay: 0.3s;" onclick="window.CottageWorld.ringBauble(this, 3)" onmouseenter="window.CottageWorld.nudgeBauble(this, 3)" data-tip="Jingle Pine Emerald Bauble">
+      <span class="bauble-cord"></span><span class="bauble-cap"></span><span class="bauble-orb orb-pine"></span>
+    </button>
+    <button class="bauble-wrap" style="left: 71.5%; --len: 28px; --delay: 0.9s;" onclick="window.CottageWorld.ringBauble(this, 4)" onmouseenter="window.CottageWorld.nudgeBauble(this, 4)" data-tip="Jingle Holly Ruby Bauble">
+      <span class="bauble-cord"></span><span class="bauble-cap"></span><span class="bauble-orb orb-crimson"></span>
+    </button>
+  </div>
+
+  <!-- Mobile Horizontal Pan Arrows -->
+  <button class="pan-arrow" id="pan-left" type="button" onclick="window.CottageWorld.nudgePan(-240)" aria-label="Pan Scene Left">‹</button>
+  <button class="pan-arrow" id="pan-right" type="button" onclick="window.CottageWorld.nudgePan(240)" aria-label="Pan Scene Right">›</button>
+
+  <!-- Active Roof Fairy-Lights Side Quest Banner -->
+  <div class="quest-banner" id="quest-banner" role="status">
+    <img src="./assets/roof-elf.png" alt="" class="quest-avatar" />
+    <div class="quest-copy">
+      <div class="quest-title">Tinsel's Fairy Light Rush — Tap all 4 glowing roof bulbs!</div>
+      <div class="quest-sub" id="quest-banner-sub">0 / 4 bulbs lit</div>
+    </div>
+    <div class="quest-timer-bar"><div class="quest-timer-fill" id="quest-timer-fill"></div></div>
+  </div>
+
+  <!-- Exit Scenic View Pill (shown only when HUD is hidden) -->
+  <button class="scenic-restore-btn" id="scenic-restore-btn" type="button" onclick="window.CottageWorld.toggleScenicMode()">
+    ✦ Show Storybook HUD
+  </button>
+
+  <!-- HEIRLOOM BRASS-TRIMMED STORYBOOK HUD BAR -->
+  <header class="hud-bar" id="hud-bar">
+    <!-- Left Cluster: Scene Switcher, Pocket Watch, Weather -->
+    <div class="hud-cluster hud-glass">
+      <button class="hud-btn hud-btn-gold" id="btn-view-switch" type="button" onclick="window.CottageWorld.toggleView()">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 10v10h14V10"/><path d="M9.5 20v-6a2.5 2.5 0 0 1 5 0v6"/></svg>
+        <span id="btn-view-label">Step Inside</span>
+      </button>
+      <div class="pocket-watch" title="Active Playtime">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9.5 2h5"/><path d="M12 2v3"/></svg>
+        <span class="font-mono" id="hud-watch">00:00</span>
+      </div>
+      <button class="hud-btn" id="btn-weather" type="button" onclick="window.CottageWorld.cycleWeather()" title="Cycle 4 Live Weather Modes">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>
+        <span id="btn-weather-label">Snow</span>
+      </button>
+    </div>
+
+    <!-- Center Cluster: Heirloom Brass Gift-O-Meter -->
+    <div class="hud-cluster hud-glass meter-cluster">
+      <div class="gift-tier-badge" id="hud-gift-wrap" title="Your Current Real-Life Secret Santa Gift Tier">
+        <img src="./assets/gift.png" alt="Gift Tier" id="hud-gift-img" class="hud-gift-img tier-small" />
+      </div>
+      <div class="score-readout">
+        <span class="score-num font-mono" id="hud-score">0</span>
+        <span class="score-unit">PTS</span>
+        <span class="score-delta" id="score-delta"></span>
+      </div>
+      <div class="meter-track-col">
+        <div class="meter-header">
+          <span id="hud-tier-name" class="tier-label">Small • Cozy Elf</span>
+          <span id="hud-next-tier" class="tier-next">900 to Medium</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill" id="hud-meter-fill"></div>
+          <span class="meter-pip pip-med" id="pip-med" style="left: 60%;" title="Medium Prize: 900 pts">★</span>
+          <span class="meter-pip pip-lg" id="pip-lg" style="left: 90%;" title="Large Prize: 1,350 pts">★</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Cluster: Games Drawer, Logbook, Music, Scenic View, Golden Ticket -->
+    <div class="hud-cluster hud-glass">
+      <button class="hud-btn hud-btn-pine" type="button" onclick="window.CottageWorld.toggleDrawer('games-drawer')" title="Open 8 North Pole Mini-Games">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r="1" fill="currentColor"/><circle cx="18" cy="13" r="1" fill="currentColor"/></svg>
+        <span id="hud-games-count">0/8</span>
+      </button>
+      <button class="hud-btn" type="button" onclick="window.CottageWorld.toggleDrawer('logbook-drawer')" title="Open Cottage Logbook (12 Secrets)">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <span id="hud-log-count">0/12</span>
+      </button>
+      <button class="hud-btn hud-btn-icon" id="btn-music" type="button" onclick="window.CottageWorld.toggleMusic()" title="Toggle Winter Music Box">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+      </button>
+      <button class="hud-btn hud-btn-icon" type="button" onclick="window.CottageWorld.toggleScenicMode()" title="Scenic Photo View (Hide/Show UI)">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+      <button class="hud-btn hud-btn-locked" id="btn-ticket" type="button" onclick="window.CottageTicket.tryOpen()" title="Play 4+ Mini-Games to unlock your Golden Prize Ticket">
+        <svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span id="btn-ticket-label">0/4</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- BOTTOM STORYBOOK COMPASS & LIVE HINT DOCK -->
+  <nav class="bottom-dock" id="bottom-dock" aria-label="Storybook scene navigation and live adventure hint">
+    <div class="dock-tabs">
+      <button type="button" class="dock-tab active" id="dock-tab-outside" onclick="window.CottageWorld.switchView('outside')">
+        <span class="dock-dot"></span>Outside Courtyard
+      </button>
+      <button type="button" class="dock-tab" id="dock-tab-inside" onclick="window.CottageWorld.switchView('inside')">
+        <span class="dock-dot"></span>Inside Workshop
+      </button>
+    </div>
+    <div class="dock-divider" aria-hidden="true"></div>
+    <div class="dock-hint" id="dock-hint">
+      <span class="dock-spark">✦</span>
+      <span id="dock-hint-text">Explore the cottage, tap characters &amp; play 4+ mini-games to unlock your Golden Ticket!</span>
+    </div>
+  </nav>
+
+  <!-- GAMES DRAWER (8 MINI-GAMES WITH FILTER TABS & TIER PROGRESS) -->
+  <aside class="side-drawer" id="games-drawer" aria-label="North Pole Mini-Games">
+    <div class="drawer-head">
+      <div>
+        <h2 class="font-serif">North Pole Mini-Games</h2>
+        <p class="drawer-sub">Best score per game is saved — play 4+ to unlock your Golden Ticket!</p>
+      </div>
+      <button class="icon-close" type="button" onclick="window.CottageWorld.closeDrawers()" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-summary-card" id="games-summary-card"></div>
+    <div class="drawer-tabs">
+      <button type="button" class="dtab active" id="gtab-all" onclick="window.CottageWorld.setGameFilter('all')">All (8)</button>
+      <button type="button" class="dtab" id="gtab-outside" onclick="window.CottageWorld.setGameFilter('outside')">Outside (4)</button>
+      <button type="button" class="dtab" id="gtab-inside" onclick="window.CottageWorld.setGameFilter('inside')">Inside (4)</button>
+    </div>
+    <div id="launcher-list"></div>
+  </aside>
+
+  <!-- COTTAGE LOGBOOK DRAWER (12 HIDDEN SECRETS + STARLIGHT WISH) -->
+  <aside class="side-drawer" id="logbook-drawer" aria-label="Cottage Secrets Logbook">
+    <div class="drawer-head">
+      <div>
+        <h2 class="font-serif">Cottage Logbook</h2>
+        <p class="drawer-sub">12 charming storybook secrets (+340 pts) + Starlight wish (+35 pts).</p>
+      </div>
+      <button class="icon-close" type="button" onclick="window.CottageWorld.closeDrawers()" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-summary-card" id="secrets-summary-card"></div>
+    <div class="drawer-section-title">Outside Courtyard Secrets (6)</div>
+    <div id="log-outside-list"></div>
+    <div class="drawer-section-title">Inside Workshop Secrets (6)</div>
+    <div id="log-inside-list"></div>
+    <div class="drawer-footer">
+      <div class="tier-key">Small &lt;900 • Med 900+ • Large 1,350+</div>
+      <button class="btn-subtle-danger" type="button" onclick="window.CottageWorld.resetAllProgress()">↺ Reset Run</button>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       FULL-VIEWPORT 16:9 LIVING STORYBOOK WORLD
+       ========================================================================= -->
+  <main id="stage-viewport">
+    <div id="pan-layer">
+      <!-- Live 4-Mode Weather Canvas (Full sky Outside; Arched Bay Window Mask Inside) -->
+      <canvas id="weather-canvas" aria-hidden="true"></canvas>
+      <!-- Ambient Chimney Smoke / Fire Embers / Twinkling Fairy Lights Canvas -->
+      <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+      <!-- Floating World Score Deltas & Speech Bubbles Layer -->
+      <div id="speech-layer" aria-hidden="true"></div>
+
+      <!-- ===================================================================
+           SCENE 1: OUTSIDE COURTYARD (MAIN MENU)
+           =================================================================== -->
+      <section id="scene-outside" class="scene-layer" aria-label="Outside Santa's North Pole Cottage" onclick="window.CottageWorld.onSnowBackdropClick(event)">
+        <img src="./assets/outside-cottage.jpg" alt="Santa's North Pole Cottage exterior in a snowy twilight clearing" class="scene-backdrop" draggable="false" />
+
+        <!-- Warm Pulsing Candlelight & Lantern Ambient Glows -->
+        <div class="glow-spot glow-lantern" style="left:48.1%; top:54.5%; width:7.5%; height:14%;"></div>
+        <div class="glow-spot glow-lantern" style="left:58.4%; top:54.5%; width:7.5%; height:14%;"></div>
+        <div class="glow-spot glow-window" id="glow-attic" style="left:53.1%; top:37.5%; width:6.5%; height:11%;"></div>
+        <div class="glow-spot glow-window" style="left:64.5%; top:58.5%; width:12%; height:17%;"></div>
+        <div class="glow-spot glow-tree" id="glow-out-tree" style="left:84.5%; top:55%; width:23%; height:46%;"></div>
+
+        <!-- Periodic Moonlit Sky Sleigh Silhouette (Bonus visual delight!) -->
+        <button class="sky-sleigh-btn" id="sky-sleigh-btn" type="button" onclick="event.stopPropagation(); window.CottageWorld.clickSkySleigh()" data-tip="🛷 Tap Santa's Distant Moonlit Sleigh!">
+          <svg viewBox="0 0 150 40" width="100%" height="100%">
+            <g fill="#FFF5D4" opacity="0.9">
+              <path d="M12 28 Q26 36 52 28 L58 18 L18 20 Z"/>
+              <circle cx="32" cy="13" r="5"/>
+              <path d="M58 24 Q84 22 126 18" fill="none" stroke="#F5C76B" stroke-width="1.6"/>
+              <ellipse cx="96" cy="20" rx="7" ry="4"/><ellipse cx="128" cy="17" rx="8" ry="4.5"/>
+              <circle cx="139" cy="15" r="2.6" fill="#FF4D4D"/>
+            </g>
+          </svg>
+        </button>
+
+        <!-- 4 Roof Fairy-Light Quest Bulbs -->
+        <button class="roof-bulb" id="out-bulb-1" style="left:31.8%; top:46.2%;" onclick="event.stopPropagation(); window.CottageWorld.tapOutBulb(1)" aria-label="Roof Bulb 1"></button>
+        <button class="roof-bulb" id="out-bulb-2" style="left:45.2%; top:37.8%;" onclick="event.stopPropagation(); window.CottageWorld.tapOutBulb(2)" aria-label="Roof Bulb 2"></button>
+        <button class="roof-bulb" id="out-bulb-3" style="left:53.4%; top:23.0%;" onclick="event.stopPropagation(); window.CottageWorld.tapOutBulb(3)" aria-label="Roof Bulb 3"></button>
+        <button class="roof-bulb" id="out-bulb-4" style="left:61.6%; top:38.0%;" onclick="event.stopPropagation(); window.CottageWorld.tapOutBulb(4)" aria-label="Roof Bulb 4"></button>
+
+        <!-- INTERACTIVE LANDMARK HOTSPOTS (OUTSIDE) -->
+        <!-- Arched Oak Front Door -> Step Inside -->
+        <button class="landmark-hotspot door-hotspot" style="left:48.8%; top:49.5%; width:8.6%; height:23.5%;"
+                onclick="event.stopPropagation(); window.CottageWorld.switchView('inside')"
+                data-tip="🏠 Click the Arched Oak Door to Step Inside Santa's Workshop!">
+          <span class="plaque plaque-crimson"><span class="plaque-rivet"></span>Step Inside<span class="plaque-rivet"></span></span>
+        </button>
+
+        <!-- Glowing Bakery Window -> Game 4: Gingerbread Decorator -->
+        <button class="landmark-hotspot" style="left:60.6%; top:51.8%; width:8.0%; height:14.2%;"
+                onclick="event.stopPropagation(); window.CottageGames.open('bakery')"
+                data-tip="🍪 Play Mini-Game: Gingerbread Decorator">
+          <span class="plaque"><span class="plaque-rivet"></span>Cookie Bakery<span class="plaque-rivet"></span></span>
+        </button>
+
+        <!-- Interactive Left Living Room Window & Round Attic Window (Ambient Charm) -->
+        <button class="landmark-hotspot" style="left:36.5%; top:52.2%; width:5.8%; height:12.5%;"
+                onclick="event.stopPropagation(); window.CottageWorld.clickCottageWindow(39.4, 52, 'warm')"
+                data-tip="🕯️ Peek into the glowing hearth window">
+          <span class="secret-glint">✦</span>
+        </button>
+        <button class="landmark-hotspot" style="left:50.6%; top:33.2%; width:5.0%; height:8.5%;"
+                onclick="event.stopPropagation(); window.CottageWorld.clickCottageWindow(53.1, 32, 'attic')"
+                data-tip="✨ Tap the round attic window">
+        </button>
+
+        <!-- Interactive Decorated Outdoor Christmas Tree (Cycles Twinkle Moods) -->
+        <button class="landmark-hotspot" style="left:75.5%; top:24.0%; width:15.5%; height:44.0%;"
+                onclick="event.stopPropagation(); window.CottageWorld.cycleTreeLights('outside')"
+                data-tip="🎄 Tap the Courtyard Tree to cycle fairy-light colors!">
+        </button>
+
+        <!-- Vintage Red Mailbox -> Secret 6 -->
+        <button class="landmark-hotspot" style="left:36.2%; top:66.4%; width:7.6%; height:14.5%;"
+                onclick="event.stopPropagation(); window.CottageWorld.clickMailbox()"
+                data-tip="📮 Open the Red North Pole Mailbox (+20 pts)">
+          <span class="secret-glint">✦</span>
+        </button>
+
+        <!-- PAINTED TRANSPARENT PNG SPRITES (OUTSIDE) -->
+        <!-- Secret 5: Wise Snow Owl on chimney -->
+        <button class="sprite-entity sprite-owl" id="out-char-owl" style="left:39.2%; top:16.4%; width:5.2%;"
+                onclick="event.stopPropagation(); window.CottageWorld.clickOwl()"
+                data-tip="🦉 Wise Snow Owl — Tap 2× for a golden feather (+25 pts)">
+          <img src="./assets/owl.png" alt="Wise Snow Owl" draggable="false" />
+        </button>
+
+        <!-- Secret 2: Tinsel the Roof Elf -->
+        <button class="sprite-entity sprite-roam" id="out-char-tinsel" style="left:53.5%; top:28%; width:5.6%;"
+                onclick="event.stopPropagation(); window.CottageWorld.clickTinsel()"
+                data-tip="🧝 Tinsel the Roof Elf — Start 14s Fairy Light Quest (+50 pts)">
+          <span class="sprite-shadow"></span>
+          <img src="./assets/roof-elf.png" alt="Tinsel the Roof Elf" draggable="false" />
+        </button>
+
+        <!-- Secret 3: Mischievous Crow -->
+        <button class="sprite-entity sprite-crow" id="out-char-crow" style="left:82%; top:25%; width:6.6%;"
+                onclick="event.stopPropagation(); window.CottageWorld.clickCrow()"
+                data-tip="🐦 Mischievous Crow">
+          <img src="./assets/crow.png" alt="Mischievous Crow" draggable="false" />
+        </button>
+
+        <!-- Secret 4: Rudolph in left paddock -->
+        <button class="sprite-entity sprite-roam" id="out-char-rudolph" style="left:16%; top:66%; width:7.4%;"
+                onclick="event.stopPropagation(); window.CottageWorld.clickRudolph()"
+                data-tip="🦌 Rudolph — Tap to light his glowing red beacon (+25 pts)">
+          <span class="sprite-shadow"></span>
+          <span class="rudolph-glow" id="rudolph-glow"></span>
+          <img src="./assets/rudolph.png" alt="Rudolph" draggable="false" />
+        </button>
+
+        <!-- Game 1: Ornate Sleigh -->
+        <button class="sprite-entity sprite-landmark" id="out-prop-sleigh" style="left:19.5%; top:81%; width:15.5%;"
+                onclick="event.stopPropagation(); window.CottageGames.open('sleigh')"
+                data-tip="🛷 Play Mini-Game: Sleigh Dash Over Rooftops">
+          <span class="sprite-shadow shadow-wide"></span>
+          <img src="./assets/sleigh.png" alt="Santa's Ornate Sleigh" draggable="false" />
+          <span class="plaque plaque-bottom"><span class="plaque-rivet"></span>Sleigh Dash<span class="plaque-rivet"></span></span>
+        </button>
+
+        <!-- Secret 1: Mini Santa patrolling path -->
+        <button class="sprite-entity sprite-roam" id="out-char-santa" style="left:56%; top:80%; width:6.8%;"
+                onclick="event.stopPropagation(); window.CottageWorld.clickSanta()"
+                data-tip="🎅 Mini Santa — Tap for a warm lantern greeting (+25 pts)">
+          <span class="sprite-shadow"></span>
+          <img src="./assets/santa.png" alt="Mini Santa" draggable="false" />
+        </button>
+
+        <!-- Game 3 & Secret 3: Snowman -->
+        <div class="sprite-entity sprite-landmark" id="out-prop-snowman" style="left:73.2%; top:80.5%; width:8.6%;">
+          <span class="sprite-shadow"></span>
+          <button class="sprite-img-btn" type="button" onclick="event.stopPropagation(); window.CottageWorld.clickSnowman()" data-tip="⛄ Tap Snowman to start the Carrot Rescue (+45 pts)!">
+            <img src="./assets/snowman.png" alt="Snowman" draggable="false" />
+          </button>
+          <button class="plaque plaque-bottom plaque-clickable" type="button" onclick="event.stopPropagation(); window.CottageGames.open('snowman')" data-tip="⛄ Play Mini-Game: Snowman Atelier">
+            <span class="plaque-rivet"></span>Snowman Atelier<span class="plaque-rivet"></span>
+          </button>
+        </div>
+
+        <!-- Game 2: Peppermint Wreath Carnival Target -->
+        <button class="sprite-entity sprite-landmark" id="out-prop-target" style="left:92.2%; top:73.5%; width:8.6%;"
+                onclick="event.stopPropagation(); window.CottageGames.open('fair')"
+                data-tip="🎯 Play Mini-Game: North Pole Snowball Fair">
+          <span class="sprite-shadow"></span>
+          <img src="./assets/target.png" alt="Snowball Fair Target" draggable="false" />
+          <span class="plaque plaque-bottom"><span class="plaque-rivet"></span>Snowball Fair<span class="plaque-rivet"></span></span>
+        </button>
+      </section>
+
+      <!-- ===================================================================
+           SCENE 2: INSIDE SANTA'S COZY WORKSHOP
+           =================================================================== -->
+      <section id="scene-inside" class="scene-layer hidden" aria-label="Inside Santa's Cozy Workshop">
+        <img src="./assets/inside-workshop.jpg" alt="Inside Santa's cozy North Pole workshop" class="scene-backdrop" draggable="false" />
+
+        <!-- Warm Flickering Hearth & Tree Glows -->
+        <div class="glow-spot glow-hearth" id="glow-hearth" style="left:17.5%; top:65%; width:27%; height:38%;"></div>
+        <div class="glow-spot glow-tree" id="glow-in-tree" style="left:65.8%; top:46%; width:21%; height:52%;"></div>
+
+        <!-- Interactive Hearth Fire (Click to stoke embers!) -->
+        <button class="landmark-hotspot" style="left:12.5%; top:57.5%; width:10.5%; height:17.5%;"
+                onclick="window.CottageWorld.stokeFireplace()"
+                data-tip="🔥 Click the crackling hearth to stoke the fire & send sparks flying!">
+        </button>
+
+        <!-- Secret 9: Santa's Wiggling Chimney Boots -->
+        <button class="chimney-boots" id="in-chimney-boots" type="button"
+                onclick="window.CottageWorld.clickChimneyBoots()"
+                data-tip="🥾 Tap Santa's Wiggling Chimney Boots! (+25 pts)">
+          <svg viewBox="0 0 110 74" width="100%" height="100%">
+            <g stroke="#F5C76B" stroke-width="2.5">
+              <path d="M16 0 L16 42 C16 56 4 58 6 66 C8 72 44 70 46 56 L46 0 Z" fill="#1C120C"/>
+              <path d="M64 0 L64 56 C66 70 102 72 104 66 C106 58 94 56 94 42 L94 0 Z" fill="#1C120C"/>
+              <rect x="12" y="0" width="38" height="12" rx="4" fill="#FAF3E3" stroke="#3A1D12"/>
+              <rect x="60" y="0" width="38" height="12" rx="4" fill="#FAF3E3" stroke="#3A1D12"/>
+            </g>
+          </svg>
+        </button>
+
+        <!-- Secret 12: Knitted Stockings Hotspot -->
+        <button class="landmark-hotspot" style="left:12.0%; top:43.0%; width:16.0%; height:14.5%;"
+                onclick="window.CottageWorld.clickStockings()"
+                data-tip="🧦 Check the Knitted Fair-Isle Stockings (+20 pts)">
+          <span class="secret-glint">✦</span>
+        </button>
+
+        <!-- Vintage Brass Gramophone Hotspot -->
+        <button class="landmark-hotspot" style="left:74.5%; top:41.8%; width:8.4%; height:17.5%;"
+                onclick="window.CottageWorld.toggleMusic(true)"
+                data-tip="🎵 Wind Vintage Brass Gramophone (Winter Music Box)">
+          <span class="secret-glint">♪</span>
+        </button>
+
+        <!-- Interactive Wrapped Gifts Under Indoor Tree (Shake & Guess Charm!) -->
+        <button class="landmark-hotspot" style="left:54.5%; top:66.5%; width:13.8%; height:11.5%;"
+                onclick="window.CottageWorld.shakeTreeGifts()"
+                data-tip="🎁 Tap the wrapped presents under the tree to gently rattle them!">
+          <span class="secret-glint">✦</span>
+        </button>
+
+        <!-- Game 6: Towering Indoor Christmas Tree -> Workshop Wire-Up -->
+        <button class="landmark-hotspot" style="left:58.5%; top:19.0%; width:14.5%; height:44.0%;"
+                onclick="window.CottageGames.open('tree')"
+                data-tip="💡 Play Mini-Game: Workshop Wire-Up">
+          <span class="plaque"><span class="plaque-rivet"></span>Workshop Wire-Up<span class="plaque-rivet"></span></span>
+        </button>
+
+        <!-- Game 7: Toy Workbench -> Santa's Wrapping Line -->
+        <button class="landmark-hotspot" style="left:69.0%; top:71.0%; width:20.0%; height:20.5%;"
+                onclick="window.CottageGames.open('sort')"
+                data-tip="🎁 Play Mini-Game: Santa's Wrapping Line">
+          <span class="plaque plaque-crimson"><span class="plaque-rivet"></span>Wrapping Line<span class="plaque-rivet"></span></span>
+        </button>
+
+        <!-- Arched Wooden Exit Door (Far Right) -> Step Outside -->
+        <button class="landmark-hotspot door-hotspot" style="left:87.0%; top:26.5%; width:11.0%; height:54.0%;"
+                onclick="window.CottageWorld.switchView('outside')"
+                data-tip="🌲 Step Outside to the Snowy Courtyard">
+          <span class="plaque"><span class="plaque-rivet"></span>Step Outside<span class="plaque-rivet"></span></span>
+        </button>
+
+        <!-- PAINTED TRANSPARENT PNG SPRITES (INSIDE) -->
+        <!-- Secret 7: Sleeping Ginger Cat on braided rug -->
+        <button class="sprite-entity sprite-cat" id="in-char-cat" style="left:29.5%; top:82.5%; width:10.2%;"
+                onclick="window.CottageWorld.clickCat()"
+                data-tip="🐱 Sleeping Ginger Cat — Pet 3× until it purrs (+35 pts)">
+          <span class="sprite-shadow shadow-wide"></span>
+          <img src="./assets/cat.png" alt="Sleeping Ginger Cat" draggable="false" />
+        </button>
+
+        <!-- Secret 11: Enchanted Snow Globe on bay window sill -->
+        <button class="sprite-entity sprite-prop" id="in-prop-globe" style="left:47.3%; top:54.8%; width:5.4%;"
+                onclick="window.CottageWorld.clickSnowGlobe()"
+                data-tip="🔮 Shake the Enchanted Snow Globe (+20 pts)">
+          <span class="sprite-shadow"></span>
+          <img src="./assets/snowglobe.png" alt="Enchanted Snow Globe" draggable="false" />
+        </button>
+
+        <!-- Secret 10 & Game 5: Steaming Cocoa Mug on Workbench Left -->
+        <div class="sprite-entity sprite-prop" id="in-prop-cocoa" style="left:71.8%; top:65.2%; width:5.8%;">
+          <span class="sprite-shadow"></span>
+          <button class="sprite-img-btn" type="button" onclick="window.CottageWorld.clickCocoa()" data-tip="☕ Stir Steaming Cocoa for marshmallow hearts (+20 pts)">
+            <img src="./assets/cocoa.png" alt="Steaming Hot Cocoa" draggable="false" />
+          </button>
+          <button class="plaque plaque-top plaque-clickable" type="button" onclick="window.CottageGames.open('catch')" data-tip="☕ Play Mini-Game: Cocoa Catch Express">
+            <span class="plaque-rivet"></span>Cocoa Catch<span class="plaque-rivet"></span>
+          </button>
+        </div>
+
+        <!-- Game 8: Heirloom Toy Train on Workbench Right -> Toy Shelf Match -->
+        <button class="sprite-entity sprite-prop" id="in-prop-train" style="left:83.6%; top:66.5%; width:7.6%;"
+                onclick="window.CottageGames.open('match')"
+                data-tip="🧸 Play Mini-Game: Toy Shelf Match">
+          <span class="sprite-shadow"></span>
+          <img src="./assets/train.png" alt="Vintage Wooden Toy Train" draggable="false" />
+          <span class="plaque plaque-top"><span class="plaque-rivet"></span>Toy Match<span class="plaque-rivet"></span></span>
+        </button>
+
+        <!-- Roaming Workshop Elf -->
+        <button class="sprite-entity sprite-roam" id="in-char-elf" style="left:50%; top:75%; width:7.8%;"
+                onclick="window.CottageWorld.clickWorkshopElf()"
+                data-tip="🧝 Pip the Workshop Elf — Tap for a live Secret Santa hint!">
+          <span class="sprite-shadow"></span>
+          <img src="./assets/elf.png" alt="Pip the Workshop Elf" draggable="false" />
+        </button>
+
+        <!-- Secret 8: Sneaky Gingerbread Man -->
+        <button class="sprite-entity sprite-ginger" id="in-char-ginger" style="left:59.5%; top:72%; width:5.8%;"
+                onclick="window.CottageWorld.clickGingerbread()"
+                data-tip="🍪 Catch the Sneaky Gingerbread Man! (+30 pts)">
+          <span class="sprite-shadow"></span>
+          <img src="./assets/gingerbread.png" alt="Sneaky Gingerbread Man" draggable="false" />
+        </button>
+      </section>
+    </div>
+  </main>
+
+  <!-- POSTCARD MODAL (Secret 6: Red Mailbox Cozy Note) -->
+  <div class="modal-backdrop" id="postcard-modal" role="dialog" aria-modal="true">
+    <div class="modal-box postcard-box">
+      <div class="modal-head">
+        <h2 class="font-serif">North Pole Postcard</h2>
+        <button class="icon-close" type="button" onclick="window.CottageWorld.closeModal('postcard-modal')" aria-label="Close">✕</button>
+      </div>
+      <div class="postcard-body">
+        <div class="postcard-stamp">✦ NORTH POLE POST</div>
+        <p class="font-serif postcard-greeting">Dearest Secret Santa Adventurer,</p>
+        <p class="postcard-text">
+          Warmest holiday wishes from Santa's Cottage! Explore both the snowy courtyard and the cozy fireside workshop, play the festive mini-games, and uncover hidden storybook secrets to grow your real-life gift from <strong>Small</strong> to <strong>Medium</strong> or <strong>Large</strong>!
+        </p>
+        <p class="postcard-sign">— With cocoa &amp; cheer, Your Secret Santa ✦</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-primary btn-gold-foil" type="button" onclick="window.CottageWorld.closeModal('postcard-modal')">Keep Exploring ✦</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINI-GAME STORYBOOK MODAL -->
+  <div class="modal-backdrop" id="game-modal" role="dialog" aria-modal="true">
+    <div class="modal-box game-modal-box">
+      <div class="modal-head">
+        <h2 id="game-modal-title" class="font-serif">North Pole Mini-Game</h2>
+        <button class="icon-close" type="button" onclick="window.CottageGames.close()" aria-label="Close">✕</button>
+      </div>
+      <div id="game-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- HEIRLOOM VINTAGE GOLDEN PRIZE CARD MODAL (SMALL / MEDIUM VIP / LARGE ROYAL) -->
+  <div class="modal-backdrop" id="ticket-modal" role="dialog" aria-modal="true">
+    <div class="modal-box ticket-modal-box">
+      <div class="modal-head">
+        <h2 class="font-serif">Heirloom Golden Prize Card</h2>
+        <button class="icon-close" type="button" onclick="window.CottageWorld.closeModal('ticket-modal')" aria-label="Close">✕</button>
+      </div>
+      <div class="ticket-controls-row">
+        <div style="flex:1; min-width:200px;">
+          <label class="field-label" for="player-name-input">Personalize Your Name on the Card</label>
+          <input type="text" id="player-name-input" class="name-input" placeholder="Type your name (e.g. Sarah)..." oninput="window.CottageTicket.renderPreview()" maxlength="28" />
+        </div>
+        <div>
+          <span class="field-label">Inspect Card Editions</span>
+          <div class="card-tier-tabs">
+            <button type="button" class="ctab" id="card-tab-small" onclick="window.CottageTicket.previewTier('small')">Small</button>
+            <button type="button" class="ctab" id="card-tab-medium" onclick="window.CottageTicket.previewTier('medium')">Medium VIP</button>
+            <button type="button" class="ctab" id="card-tab-large" onclick="window.CottageTicket.previewTier('large')">Large Royal</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="card-preview-status" class="card-preview-status"></div>
+
+      <div class="ticket-card-showcase" id="ticket-preview-frame">
+        <img id="ticket-rendered-img" alt="Rendered Vintage North Pole Golden Gift Card" class="ticket-rendered-img" />
+        <div class="ticket-foil-sweep" aria-hidden="true"></div>
+      </div>
+
+      <p class="ticket-save-tip">
+        Click <strong>Download</strong> below for a crisp 1600×920 keepsake PNG — or right-click / long-press the card above on mobile.
+      </p>
+
+      <div class="modal-actions">
+        <button id="btn-download-card" class="btn-primary btn-gold-foil" type="button" onclick="window.CottageTicket.downloadPNG()">⬇️ Download Golden Card (PNG)</button>
+        <button class="btn-secondary" type="button" onclick="window.CottageTicket.copyClaimSummary()">📋 Copy Claim Text</button>
+        <button class="btn-secondary" type="button" onclick="window.CottageWorld.closeModal('ticket-modal')">Keep Playing</button>
+      </div>
+    </div>
+  </div>
+
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/world.js"></script>
+  <script defer src="js/games.js"></script>
+  <script defer src="js/ticket.js"></script>
+</body>
+</html>

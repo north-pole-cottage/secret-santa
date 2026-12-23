@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "type": "rich",
+  "provider_name": "Santa's North Pole Cottage",
+  "provider_url": "https://youhannaaf-beep.github.io/santas-north-pole-cottage/",
+  "title": "Santa's North Pole Cottage — Secret Santa Adventure",
+  "author_name": "Santa's Workshop",
+  "author_url": "https://youhannaaf-beep.github.io/santas-north-pole-cottage/",
+  "width": 1280,
+  "height": 720,
+  "thumbnail_url": "https://youhannaaf-beep.github.io/santas-north-pole-cottage/assets/outside-cottage.jpg",
+  "thumbnail_width": 1600,
+  "thumbnail_height": 900,
+  "html": "<iframe src=\"https://youhannaaf-beep.github.io/santas-north-pole-cottage/\" width=\"1280\" height=\"720\" frameborder=\"0\" allow=\"autoplay; fullscreen; clipboard-write\" allowfullscreen style=\"width:100%;height:100%;border:0;\"></iframe>"
+}
